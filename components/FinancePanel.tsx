@@ -3,6 +3,7 @@
 import { useCallback,useEffect,useMemo,useState } from "react";
 import { Wallet,RefreshCw,ArrowDownLeft,ArrowUpRight,BookOpen,Store,Truck } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./finance.css";
 
 type FinanceRole="admin"|"merchant"|"courier";
 type Line={id:string;journal_id:string;account_code:string;courier_id:string|null;store_id:string|null;order_id:string|null;debit_sar:string|number;credit_sar:string|number;created_at:string;financial_journals?:{journal_number:string;description:string;source_type:string;status:string;created_at:string}|null};
@@ -26,7 +27,7 @@ export default function FinancePanel({role,storeId}: {role:FinanceRole;storeId?:
    setStores((s.data||[]) as StoreOption[]);
    if(!selectedStore&&s.data?.[0])setSelectedStore(s.data[0].id);
   }
-  let q=supabase.from("financial_journal_lines").select("id,journal_id,account_code,courier_id,store_id,order_id,debit_sar,credit_sar,created_at,financial_journals!inner(journal_number,description,source_type,status,created_at)").order("created_at",{ascending:false}).limit(300);
+  let q=supabase.from("financial_journal_lines").select("id,journal_id,account_code,courier_id,store_id,order_id,debit_sar,credit_sar,created_at,financial_journals!inner(journal_number,description,source_type,status,created_at)").eq("financial_journals.status","posted").order("created_at",{ascending:false}).limit(300);
   if(role==="courier")q=q.eq("courier_id",user.id);
   if(role==="merchant")q=q.eq("store_id",storeId||selectedStore||"00000000-0000-0000-0000-000000000000");
   const r=await q;

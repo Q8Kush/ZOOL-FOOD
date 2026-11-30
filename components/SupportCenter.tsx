@@ -93,8 +93,8 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   useEffect(()=>{if(user&&mode==="widget")void loadRequesterTicket();},[user,mode,loadRequesterTicket]);
   useEffect(()=>{if(user&&mode==="office")void loadOffice();},[user,mode,loadOffice]);
   useEffect(()=>{
-    if(!supabase||!user)return;
-    const channel=supabase.channel("support-"+mode+"-"+user.id)
+    const client=supabase;if(!client||!user)return;
+    const channel=client.channel("support-"+mode+"-"+user.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"support_tickets",...(mode==="widget"?{filter:"requester_id=eq."+user.id}:{})},()=>{
         if(mode==="office")void loadOffice();else void loadRequesterTicket();
       })
@@ -103,7 +103,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
         if(mode==="office"){if(id&&id===selectedId)void loadMessages(id);else void loadOffice();}
         else if(ticket&&id===ticket.id)void loadMessages(id);
       }).subscribe();
-    return()=>{void supabase.removeChannel(channel);};
+    return()=>{void client.removeChannel(channel);};
   },[user,mode,selectedId,ticket,loadOffice,loadRequesterTicket,loadMessages]);
 
   async function startTicket(e:FormEvent){

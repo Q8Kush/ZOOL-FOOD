@@ -4,8 +4,8 @@ import "../portal.css";
 import { useCallback, useEffect, useMemo, useState, FormEvent } from "react";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { Store as StoreIcon, Package, Users, Truck, LogOut, RefreshCw, Plus, CheckCircle, MapPin, ShieldCheck, Search, Trash2, Power, Edit3, Wallet, Headset } from "lucide-react";
-import SupportCenter from "../../components/SupportCenter";
-import FinancePanel from "../../components/FinancePanel";
+import SupportCenter from "../../../components/SupportCenter";
+import FinancePanel from "../../../components/FinancePanel";
 
 type Role = "merchant" | "courier" | "admin";
 type AnyRow = Record<string, any>;

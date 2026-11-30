@@ -3,7 +3,9 @@
 import "../portal.css";
 import { useCallback, useEffect, useMemo, useState, FormEvent } from "react";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import { Store as StoreIcon, Package, Users, Truck, LogOut, RefreshCw, Plus, CheckCircle, MapPin, ShieldCheck, Search, Trash2, Power, Edit3 } from "lucide-react";
+import { Store as StoreIcon, Package, Users, Truck, LogOut, RefreshCw, Plus, CheckCircle, MapPin, ShieldCheck, Search, Trash2, Power, Edit3, Wallet, Headset } from "lucide-react";
+import SupportCenter from "../../components/SupportCenter";
+import FinancePanel from "../../components/FinancePanel";
 
 type Role = "merchant" | "courier" | "admin";
 type AnyRow = Record<string, any>;
@@ -300,9 +302,9 @@ export default function PortalPage({ params }: { params: { role: string } }) {
   const eligibleOwners = profiles.filter(p => p.is_active && p.role !== "admin");
   const money = (v: any) => Number(v || 0).toFixed(2) + " ر.س";
 
-  if (!valid) return <main className="portal"><section className="panel"><h1>مسار غير صالح</h1><a href="/">العودة للرئيسية</a></section></main>;
-  if (loading) return <main className="portal"><div className="panel">جاري تحميل لوحة التحكم...</div></main>;
-  if (!user || profile?.role !== role) return <main className="portal"><form className="panel auth" onSubmit={signIn}>
+  if (!valid) return <main className="portal" data-role={role}><section className="panel"><h1>مسار غير صالح</h1><a href="/">العودة للرئيسية</a></section></main>;
+  if (loading) return <main className="portal" data-role={role}><div className="panel">جاري تحميل لوحة التحكم...</div></main>;
+  if (!user || profile?.role !== role) return <main className="portal" data-role={role}><form className="panel auth" onSubmit={signIn}>
     <a className="portalBrand" href="/">ZOOL <b>FOOD</b></a>
     <h1>{role === "merchant" ? "بوابة التاجر" : role === "courier" ? "بوابة المندوب" : "لوحة الإدارة"}</h1>
     <p>سجّل الدخول بالبريد الإلكتروني وكلمة المرور المخصصة لحسابك.</p>
@@ -312,12 +314,12 @@ export default function PortalPage({ params }: { params: { role: string } }) {
     <button className="primary" disabled={loading}>تسجيل الدخول</button><a href="/">العودة إلى المتجر</a>
   </form></main>;
 
-  return <main className="portal">
+  return <main className="portal" data-role={role}>
     <header className="portalHeader">
       <a className="portalBrand" href="/">ZOOL <b>FOOD</b></a>
       <span>{role === "merchant" ? "بوابة التاجر" : role === "courier" ? "بوابة المندوب" : "لوحة الإدارة"}</span>
       <button onClick={() => void load()} disabled={busy}><RefreshCw size={16}/> تحديث</button>
-      <button onClick={signOut}><LogOut size={16}/> خروج</button>
+      <a className="portalQuickLink" href="#finance"><Wallet size={15}/> المالية والتسوية</a><a className="portalQuickLink" href="#support-contact"><Headset size={15}/> تواصل معنا</a><button onClick={signOut}><LogOut size={16}/> خروج</button>
     </header>
     <div className="portalBody">
       <div className="welcome"><div><small>مرحباً بعودتك</small><h1>{profile?.full_name || user.email}</h1><p>{role === "merchant" ? "إدارة المتجر والمنتجات والطلبات." : role === "courier" ? "استلام الطلبات وإدارة عمليات التوصيل." : "إدارة المتاجر والحسابات والطلبات."}</p></div>
@@ -388,7 +390,7 @@ export default function PortalPage({ params }: { params: { role: string } }) {
           {filteredOrders.map(o => <div className="rowItem" key={o.id}><div><b>طلب #{o.order_number}</b><small>{o.stores?.name || "متجر"} · {statusNames[o.status] || o.status} · {new Date(o.created_at).toLocaleString("ar-SA")}</small></div><b>{money(o.total_sar)}</b></div>)}
         </section>}
       </>}
-      <p className="footnote">ZOOL FOOD · لوحة تشغيل داخلية. لا تشارك بيانات الدخول مع أي شخص.</p>
+      <FinancePanel role={role} />\n      <div id="support-contact"><SupportCenter role={role} /></div>\n      <p className="footnote">ZOOL - FOOD · لوحة تشغيل داخلية. لا تشارك بيانات الدخول مع أي شخص.</p>
     </div>
   </main>;
 }

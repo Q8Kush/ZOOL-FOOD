@@ -63,11 +63,11 @@ export default function FinancePanel({role,storeId}: {role:FinanceRole;storeId?:
  },[]);
  useEffect(()=>{if(user)void load();},[user,load]);
  useEffect(()=>{
-  if(!supabase||!user)return;
-  const channel=supabase.channel("finance-"+role+"-"+user.id)
+  const client=supabase;if(!client||!user)return;
+  const channel=client.channel("finance-"+role+"-"+user.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"financial_journal_lines"},()=>void load())
    .on("postgres_changes",{event:"*",schema:"public",table:"merchant_settlements"},()=>void load()).subscribe();
-  return()=>{void supabase.removeChannel(channel);};
+  return()=>{void client.removeChannel(channel);};
  },[user,role,load]);
 
  const totals=useMemo(()=>lines.reduce((acc,line)=>({debit:acc.debit+toCents(line.debit_sar),credit:acc.credit+toCents(line.credit_sar)}),{debit:0n,credit:0n}),[lines]);

@@ -63,7 +63,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
     if(e){setError(e.message);return;}
     setTicket(data as Ticket|null);
     if(data){const m=await supabase.from("support_messages").select("id,ticket_id,sender_id,body,created_at").eq("ticket_id",data.id).order("created_at");if(!m.error)setMessages((m.data||[]) as Message[]);}
-    else setMessages([]);
+    else{setMessages([]);setDraft("");setSubject("");setCategory("general");setPriority("normal");}
   },[user]);
 
   const loadOffice = useCallback(async()=>{

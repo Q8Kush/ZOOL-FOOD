@@ -1,3 +1,3 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = { experimental: { typedRoutes: false } };
+const nextConfig = { typedRoutes: false };
 module.exports = nextConfig;

@@ -42,7 +42,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   const [category,setCategory]=useState("general");
   const [priority,setPriority]=useState("normal");
   const [draft,setDraft]=useState("");
-  const [routeDepartment,setRouteDepartment]=useState("triage");
+  const [routeDepartment,setRouteDepartment]=useState("triage");\n  const [routeStaffId,setRouteStaffId]=useState("");
   const [archiveNote,setArchiveNote]=useState("");
   const [view,setView]=useState<"active"|"archive">("active");
   const [busy,setBusy]=useState(false);
@@ -134,7 +134,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   async function routeTicket(){
     if(!supabase||!selectedId)return;
     setBusy(true);setError("");
-    const {error:e}=await supabase.rpc("support_route_ticket",{p_ticket_id:selectedId,p_department:routeDepartment,p_staff_id:user?.id||null});
+    const {error:e}=await supabase.rpc("support_route_ticket",{p_ticket_id:selectedId,p_department:routeDepartment,p_staff_id:routeStaffId||null});
     setBusy(false);if(e)setError(e.message);else{setNotice("تم تحويل التذكرة إلى القسم المختص مع الاحتفاظ بنفس المحادثة.");await loadOffice();}
   }
 
@@ -167,12 +167,12 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
     <div className="support-roster-list">{shiftSlots.map(slot=><label key={slot.id}><span>{departments.find(d=>d.code===slot.department_code)?.staff_title_ar||slot.department_code}<small>{slot.shift_name_ar} · {slot.starts_at.slice(0,5)}–{slot.ends_at.slice(0,5)}</small></span><select value={slot.assigned_staff_id||""} onChange={e=>void assignShift(slot.id,e.target.value)} disabled={busy}><option value="">غير مخصص</option>{staffMembers.map(staff=><option key={staff.user_id} value={staff.user_id}>{staff.display_name}</option>)}</select></label>)}</div>
     <div className="support-office-layout">
       <aside className="support-inbox"><div className="support-inbox-tabs"><button className={view==="active"?"selected":""} onClick={()=>setView("active")}>التذاكر النشطة</button><button className={view==="archive"?"selected":""} onClick={()=>setView("archive")}>الأرشيف</button></div>
-        {visibleTickets.map(t=><button key={t.id} className={"support-ticket-row "+(selectedId===t.id?"selected":"")} onClick={()=>{setSelectedId(t.id);setRouteDepartment(t.assigned_department||"triage");setMessages([]);void loadMessages(t.id);}}><b>#{t.ticket_number} · {t.subject}</b><small>{roleLabels[t.requester_role as UserRole]||t.requester_role} · {new Date(t.created_at).toLocaleString("ar-SA")}</small><span>{statusLabels[t.status]||t.status} · {departmentName(t.assigned_department)}</span></button>)}
+        {visibleTickets.map(t=><button key={t.id} className={"support-ticket-row "+(selectedId===t.id?"selected":"")} onClick={()=>{setSelectedId(t.id);setRouteDepartment(t.assigned_department||"triage");setRouteStaffId(t.assigned_staff_id||user?.id||"");setMessages([]);void loadMessages(t.id);}}><b>#{t.ticket_number} · {t.subject}</b><small>{roleLabels[t.requester_role as UserRole]||t.requester_role} · {new Date(t.created_at).toLocaleString("ar-SA")}</small><span>{statusLabels[t.status]||t.status} · {departmentName(t.assigned_department)}</span></button>)}
         {visibleTickets.length===0&&<p className="support-empty">لا توجد تذاكر في هذا العرض.</p>}
       </aside>
       <div className="support-thread">{activeTicket?<><div className="support-thread-head"><div><b>#{activeTicket.ticket_number} · {activeTicket.subject}</b><small>{roleLabels[activeTicket.requester_role as UserRole]||activeTicket.requester_role} · {statusLabels[activeTicket.status]||activeTicket.status} · {activeTicket.priority}</small></div><span>{departmentName(activeTicket.assigned_department)}</span></div>
         <div className="support-messages office-messages">{messages.map(m=><article key={m.id} className={m.sender_id===user?.id?"mine":"theirs"}><p>{m.body}</p><time>{m.sender_id===user?.id?"أنت":"صاحب الطلب"} · {new Date(m.created_at).toLocaleString("ar-SA")}</time></article>)}</div>
-        {!["closed","archived"].includes(activeTicket.status)&&<><form className="support-compose office-compose" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} onFocus={()=>{}} placeholder="رد على صاحب الطلب داخل نفس المحادثة..." maxLength={5000}/><button disabled={busy||!draft.trim()}><Send size={17}/></button></form><div className="support-route"><select value={routeDepartment} onChange={e=>setRouteDepartment(e.target.value)}>{departments.map(d=><option key={d.code} value={d.code}>{d.staff_title_ar}</option>)}</select><button onClick={()=>void routeTicket()} disabled={busy}>تحويل للقسم</button><input value={archiveNote} onChange={e=>setArchiveNote(e.target.value)} placeholder="ملخص الحل قبل الأرشفة"/><button className="archive-btn" onClick={()=>void archiveTicket()} disabled={busy||!archiveNote.trim()}><Archive size={14}/> حل وأرشفة</button></div></>}
+        {!["closed","archived"].includes(activeTicket.status)&&<><form className="support-compose office-compose" onSubmit={sendMessage}><input value={draft} onChange={e=>setDraft(e.target.value)} onFocus={()=>{}} placeholder="رد على صاحب الطلب داخل نفس المحادثة..." maxLength={5000}/><button disabled={busy||!draft.trim()}><Send size={17}/></button></form><div className="support-route"><select value={routeDepartment} onChange={e=>setRouteDepartment(e.target.value)}>{departments.map(d=><option key={d.code} value={d.code}>{d.staff_title_ar}</option>)}</select><select value={routeStaffId} onChange={e=>setRouteStaffId(e.target.value)}><option value={user?.id||""}>تعيين لي</option>{staffMembers.map(staff=><option key={staff.user_id} value={staff.user_id}>{staff.display_name}</option>)}</select><button onClick={()=>void routeTicket()} disabled={busy}>تحويل للقسم</button><input value={archiveNote} onChange={e=>setArchiveNote(e.target.value)} placeholder="ملخص الحل قبل الأرشفة"/><button className="archive-btn" onClick={()=>void archiveTicket()} disabled={busy||!archiveNote.trim()}><Archive size={14}/> حل وأرشفة</button></div></>}
       </>:<div className="support-office-empty"><Headset size={36}/><b>اختر تذكرة من قائمة الاستقبال</b><span>ستظهر جميع ردود المستخدم والفريق في نفس المحادثة.</span></div>}</div>
     </div>
     {(error||notice)&&<div className={error?"support-error":"support-notice"}>{error||notice}</div>}

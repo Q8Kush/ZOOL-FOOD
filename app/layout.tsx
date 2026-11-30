@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ZOOL FOOD | كل احتياجاتك توصلك",
+  title: "ZOOL - FOOD | كل احتياجاتك توصلك",
   description: "منصة توصيل المطاعم والصيدليات والسوبرماركت في مكان واحد.",
-  applicationName: "ZOOL FOOD",
+  applicationName: "ZOOL - FOOD",
   manifest: "/manifest.json",
   themeColor: "#0F5132",
   icons: {
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "ZOOL FOOD",
+    title: "ZOOL - FOOD",
     statusBarStyle: "default"
   },
   openGraph: {
-    title: "ZOOL FOOD | كل احتياجاتك توصلك",
+    title: "ZOOL - FOOD | كل احتياجاتك توصلك",
     description: "اطلب من المطاعم والصيدليات والسوبرماركت في مكان واحد.",
     type: "website",
     locale: "ar_SA"

@@ -5,7 +5,7 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    - cron: "50 23 * * *"
+    - cron: "20 20 * * *"
 
 permissions:
   contents: read
@@ -51,11 +51,11 @@ jobs:
         id: deployment_check
         run: |
           set -euo pipefail
-          EARLIEST_RETRY=1795736701
+          EARLIEST_RETRY=1796156400
           NOW="$(date -u +%s)"
           if [ "$NOW" -lt "$EARLIEST_RETRY" ]; then
             echo "already_deployed=true" >> "$GITHUB_OUTPUT"
-            echo "Vercel's 24-hour deployment limit is still active; retry is scheduled after 2026-11-26 23:45 UTC."
+            echo "Vercel's 24-hour deployment limit is still active; retry is scheduled after 2026-12-01 20:20 UTC."
             exit 0
           fi
           response="$(curl --silent --show-error --fail-with-body --max-time 20 \

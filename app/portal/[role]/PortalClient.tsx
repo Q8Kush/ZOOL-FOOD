@@ -390,7 +390,9 @@ export default function PortalClient({ role: roleParam }: { role: string }) {
           {filteredOrders.map(o => <div className="rowItem" key={o.id}><div><b>طلب #{o.order_number}</b><small>{o.stores?.name || "متجر"} · {statusNames[o.status] || o.status} · {new Date(o.created_at).toLocaleString("ar-SA")}</small></div><b>{money(o.total_sar)}</b></div>)}
         </section>}
       </>}
-      <FinancePanel role={role} />\n      <div id="support-contact"><SupportCenter role={role} /></div>\n      <p className="footnote">ZOOL - FOOD · لوحة تشغيل داخلية. لا تشارك بيانات الدخول مع أي شخص.</p>
+      <FinancePanel role={role} />
+      <div id="support-contact"><SupportCenter role={role} /></div>
+      <p className="footnote">ZOOL - FOOD · لوحة تشغيل داخلية. لا تشارك بيانات الدخول مع أي شخص.</p>
     </div>
   </main>;
 }

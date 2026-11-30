@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, MapPin, ShoppingBag, ChevronLeft, Clock3, Star, Plus, Minus, X, Menu, Utensils, Pill, ShoppingBasket, Bike, ShieldCheck, ArrowLeft, Heart, Sparkles, User, LogIn, CheckCircle } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import SupportCenter from "../components/SupportCenter";
 
 type Store = { id:string; name:string; vertical:"restaurant"|"pharmacy"|"supermarket"; description:string; rating:number; eta:string; fee:number; minimumOrder?:number; prepTime?:number; city?:string; image:string; color:string; tag?:string; status?:string };
 type Product = {id:string;name:string;description:string;price:number;image:string;category:string;requiresPrescription?:boolean};

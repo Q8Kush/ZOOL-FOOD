@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "منصة توصيل المطاعم والصيدليات والسوبرماركت في مكان واحد.",
   applicationName: "ZOOL FOOD",
   manifest: "/manifest.json",
-  themeColor: "#FF5A00",
+  themeColor: "#0F5132",
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",

@@ -13,7 +13,7 @@ type Ticket = {
   resolution_note?: string | null;
 };
 type Message = { id: string; ticket_id: string; sender_id: string; body: string; created_at: string };
-type Department = { code: string; name_ar: string; staff_title_ar: string; sort_order: number };
+type Department = { code: string; name_ar: string; staff_title_ar: string; sort_order: number };\ntype ShiftSlot = {id:string;department_code:string;shift_code:string;shift_name_ar:string;starts_at:string;ends_at:string;assigned_staff_id:string|null};
 const roleLabels: Record<UserRole,string> = { customer:"عميل",courier:"مندوب",merchant:"تاجر",admin:"إدارة" };
 const statusLabels: Record<string,string> = { open:"جديد",assigned:"تم التوجيه",in_progress:"قيد المعالجة",resolved:"تم الحل",closed:"مغلق",archived:"مؤرشف" };
 const categories = [
@@ -32,7 +32,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   const [ticket,setTicket]=useState<Ticket|null>(null);
   const [tickets,setTickets]=useState<Ticket[]>([]);
   const [messages,setMessages]=useState<Message[]>([]);
-  const [departments,setDepartments]=useState<Department[]>([]);
+  const [departments,setDepartments]=useState<Department[]>([]);\n  const [shiftSlots,setShiftSlots]=useState<ShiftSlot[]>([]);
   const [selectedId,setSelectedId]=useState("");
   const [subject,setSubject]=useState("");
   const [category,setCategory]=useState("general");
@@ -153,7 +153,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   return <section className="support-office" dir="rtl">
     <div className="support-office-head"><div><span>ZOOL - FOOD · OPERATIONS</span><h2>المكتب الإلكتروني</h2><p>مركز استقبال وتوجيه ومتابعة المحادثات على مدار الساعة — 3 مناوبات متتابعة</p></div><button onClick={()=>void loadOffice()} disabled={busy}><RefreshCw size={15}/> تحديث</button></div>
     <div className="support-team-grid">{departments.map(d=><article key={d.code}><b>{String(d.sort_order).padStart(2,"0")}</b><span>{d.staff_title_ar}</span><small>{d.name_ar} · تغطية مناوبات 24/7</small></article>)}</div>
-    <div className="support-office-layout">
+    <div className="support-shift-summary"><b>جدول تغطية 24/7</b>{["day","evening","night"].map(code=>{const slots=shiftSlots.filter(s=>s.shift_code===code);return <div key={code}><span>{slots[0]?.shift_name_ar||code}</span><strong>{slots.filter(s=>s.assigned_staff_id).length} / {slots.length} مخصص</strong><small>{slots[0]?.starts_at?.slice(0,5)||"—"} – {slots[0]?.ends_at?.slice(0,5)||"—"}</small></div>})}<p>تم إعداد 24 خانة تغطية (8 أقسام × 3 مناوبات). تبقى ربط حسابات الموظفين الفعلية قبل تشغيل جدول المناوبات.</p></div>\n    <div className="support-office-layout">
       <aside className="support-inbox"><div className="support-inbox-tabs"><button className={view==="active"?"selected":""} onClick={()=>setView("active")}>التذاكر النشطة</button><button className={view==="archive"?"selected":""} onClick={()=>setView("archive")}>الأرشيف</button></div>
         {visibleTickets.map(t=><button key={t.id} className={"support-ticket-row "+(selectedId===t.id?"selected":"")} onClick={()=>{setSelectedId(t.id);setRouteDepartment(t.assigned_department||"triage");setMessages([]);void loadMessages(t.id);}}><b>#{t.ticket_number} · {t.subject}</b><small>{roleLabels[t.requester_role as UserRole]||t.requester_role} · {new Date(t.created_at).toLocaleString("ar-SA")}</small><span>{statusLabels[t.status]||t.status} · {departmentName(t.assigned_department)}</span></button>)}
         {visibleTickets.length===0&&<p className="support-empty">لا توجد تذاكر في هذا العرض.</p>}

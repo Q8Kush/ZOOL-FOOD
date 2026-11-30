@@ -81,6 +81,7 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   },[]);
 
   useEffect(()=>{void loadUser();},[loadUser]);
+  useEffect(()=>{if(!supabase||!user)return;supabase.from("support_departments").select("code,name_ar,staff_title_ar,sort_order").eq("is_active",true).order("sort_order").then(({data,error:e})=>{if(!e)setDepartments((data||[]) as Department[]);});},[user]);
   useEffect(()=>{if(user&&mode==="widget")void loadRequesterTicket();},[user,mode,loadRequesterTicket]);
   useEffect(()=>{if(user&&mode==="office")void loadOffice();},[user,mode,loadOffice]);
   useEffect(()=>{
@@ -150,8 +151,8 @@ export default function SupportCenter({ role, mode="widget" }: { role: UserRole;
   </>;
 
   return <section className="support-office" dir="rtl">
-    <div className="support-office-head"><div><span>ZOOL - FOOD · OPERATIONS</span><h2>المكتب الإلكتروني</h2><p>مركز استقبال وتوجيه ومتابعة المحادثات على مدار الساعة</p></div><button onClick={()=>void loadOffice()} disabled={busy}><RefreshCw size={15}/> تحديث</button></div>
-    <div className="support-team-grid">{departments.map(d=><article key={d.code}><b>{String(d.sort_order).padStart(2,"0")}</b><span>{d.staff_title_ar}</span><small>{d.name_ar}</small></article>)}</div>
+    <div className="support-office-head"><div><span>ZOOL - FOOD · OPERATIONS</span><h2>المكتب الإلكتروني</h2><p>مركز استقبال وتوجيه ومتابعة المحادثات على مدار الساعة — 3 مناوبات متتابعة</p></div><button onClick={()=>void loadOffice()} disabled={busy}><RefreshCw size={15}/> تحديث</button></div>
+    <div className="support-team-grid">{departments.map(d=><article key={d.code}><b>{String(d.sort_order).padStart(2,"0")}</b><span>{d.staff_title_ar}</span><small>{d.name_ar} · تغطية مناوبات 24/7</small></article>)}</div>
     <div className="support-office-layout">
       <aside className="support-inbox"><div className="support-inbox-tabs"><button className={view==="active"?"selected":""} onClick={()=>setView("active")}>التذاكر النشطة</button><button className={view==="archive"?"selected":""} onClick={()=>setView("archive")}>الأرشيف</button></div>
         {visibleTickets.map(t=><button key={t.id} className={"support-ticket-row "+(selectedId===t.id?"selected":"")} onClick={()=>{setSelectedId(t.id);setRouteDepartment(t.assigned_department||"triage");setMessages([]);void loadMessages(t.id);}}><b>#{t.ticket_number} · {t.subject}</b><small>{roleLabels[t.requester_role as UserRole]||t.requester_role} · {new Date(t.created_at).toLocaleString("ar-SA")}</small><span>{statusLabels[t.status]||t.status} · {departmentName(t.assigned_department)}</span></button>)}
